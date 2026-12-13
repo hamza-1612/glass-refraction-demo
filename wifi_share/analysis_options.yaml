@@ -1,0 +1,5 @@
+analyzer:
+  exclude:
+    - .platform_seed/**
+    - android/**
+    - build/**

@@ -1,0 +1,68 @@
+name: Build Wi-Fi Share APK
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths:
+      - 'wifi_share/**'
+      - '.github/workflows/wifi-share-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wifi-share-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: wifi_share
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Record tool versions
+        run: |
+          flutter --version
+          java -version
+      - name: Generate Android wrapper and apply app's native code
+        run: |
+          flutter create --platforms=android --project-name=wifi_share --org=com.hamza --no-pub .platform_seed
+          cp -R .platform_seed/android ./android
+          cp -R android_overlay/. android/
+          flutter pub get
+      - name: Check Dart formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+      - name: Tests
+        run: flutter test
+      - name: Build APK
+        run: flutter build apk --release
+      - name: Verify package
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          unzip -t "$APK" > /dev/null
+          ls -l "$APK"
+          sha256sum "$APK"
+          cp "$APK" build/wifi-share.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wifi-share-apk
+          path: wifi_share/build/wifi-share.apk
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
