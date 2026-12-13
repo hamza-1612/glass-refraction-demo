@@ -1,7 +1,0 @@
-.dart_tool/
-.platform_seed/
-build/
-android/
-*.iml
-.idea/
-pubspec.lock
