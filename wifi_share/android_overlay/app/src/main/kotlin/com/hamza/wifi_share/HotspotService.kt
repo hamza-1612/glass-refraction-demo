@@ -381,7 +381,7 @@ class HotspotService : Service() {
         if (HotspotState.status != HotspotState.RUNNING) return
         val p = proxy
         val devices = HotspotState.devices.size
-        val text = "الأجهزة: $devices • ↑ ${formatBytes(p?.bytesUp?.get() ?: 0)} • ↓ ${formatBytes(p?.bytesDown?.get() ?: 0)}"
+        val text = "الأجهزة: $devices • ↑ ${formatBytes(p?.bytesUp?.get() ?: 0L)} • ↓ ${formatBytes(p?.bytesDown?.get() ?: 0L)}"
         try {
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.notify(NOTIFICATION_ID, buildNotification(text))
